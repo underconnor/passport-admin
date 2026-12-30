@@ -19,7 +19,8 @@ import { AuditView } from "./AuditView";
 import { dateTime } from "./types";
 import type { AdminSession, Overview } from "./types";
 
-type View = "overview" | "members" | "roster" | "servers" | "discord" | "audit" | "stats" | "operators" | "manual" | "observability" | "credentials" | "development";
+import { StudySurveyAdmin } from "./StudySurveyAdmin";
+type View = "overview" | "members" | "roster" | "servers" | "discord" | "audit" | "stats" | "operators" | "manual" | "observability" | "credentials" | "development" | "surveys";
 const navigation: { id: View; label: string; icon: IconName }[] = [
   { id: "overview", label: "운영 현황", icon: "dashboard" },
   { id: "members", label: "회원 관리", icon: "check" },
@@ -31,6 +32,7 @@ const navigation: { id: View; label: string; icon: IconName }[] = [
   { id: "operators", label: "운영자 관리", icon: "check" },
   { id: "credentials", label: "서비스 연결 키", icon: "settings" },
   { id: "observability", label: "상태 감시", icon: "dashboard" },
+  { id: "surveys", label: "설문 관리", icon: "check" },
   { id: "manual", label: "매뉴얼 관리", icon: "book" },
   { id: "audit", label: "운영 기록", icon: "settings" },
 ];
@@ -229,7 +231,7 @@ export function App() {
                   : view === "operators" ? "운영자를 초대하고 역할과 접근 권한을 관리합니다."
                   : view === "credentials" ? "서비스별 권한과 유효기간을 정하고 연결 키를 관리합니다."
                   : view === "observability" ? "인증과 정책 처리, 회원 명부의 상태를 확인합니다."
-                  : view === "manual" ? "회원 포털에 표시할 Notion 이용 안내를 등록합니다."
+                  : view === "surveys" ? "스터디 설문 응답과 참여 가능 시간을 확인합니다." : view === "manual" ? "회원 포털에 표시할 Notion 이용 안내를 등록합니다."
                   : view === "stats" ? "전체 사용자와 서버별 플레이 기록을 확인합니다."
                   : view === "roster"
                     ? "구글시트의 소모임 회원 정보를 확인하고 반영합니다."
@@ -237,7 +239,7 @@ export function App() {
               : "학교 계정으로 로그인해 등록된 운영자 권한을 확인합니다."}
           </p>
         </div>
-        {!(verified && (view === "servers" || view === "discord" || view === "stats" || view === "members" || view === "operators" || view === "manual" || view === "observability" || view === "credentials" || view === "development")) ? <button
+        {!(verified && (view === "servers" || view === "discord" || view === "stats" || view === "members" || view === "operators" || view === "manual" || view === "observability" || view === "credentials" || view === "development" || view === "surveys")) ? <button
           disabled={loading || busy}
           onClick={() => {
             setError("");
@@ -314,6 +316,8 @@ export function App() {
         <ServiceCredentialsView key={accessKey} csrfToken={auth.csrfToken} servers={overview.servers} onError={authorizationFailure} />
       ) : view === "observability" ? (
         <ObservabilityView key={accessKey} onError={authorizationFailure} />
+      ) : view === "surveys" ? (
+        <StudySurveyAdmin key={accessKey} csrfToken={auth.csrfToken} canWrite={canWrite} onError={authorizationFailure} />
       ) : view === "manual" ? (
         <ManualSettingsView key={accessKey} csrfToken={auth.csrfToken} canWrite={canWrite} onError={authorizationFailure} />
       ) : view === "audit" ? (
